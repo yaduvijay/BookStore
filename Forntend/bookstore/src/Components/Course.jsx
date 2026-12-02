@@ -10,7 +10,8 @@ export default function Course() {
     useEffect(()=>{
         const getBook=async()=>{
             try{
-                    const res= await axios.get('http://localhost:4000/book');
+                    const API_URL = import.meta.env.VITE_API_URL;
+                    const res= await axios.get(`${API_URL}/book`);
                     console.log(res.data)
                     setBook(res.data)
             }catch(error){
