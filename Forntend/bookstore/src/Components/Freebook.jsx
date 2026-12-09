@@ -19,8 +19,8 @@ export default function Freebook() {
 
     const getBook = async () => {
       try {
-        const API_URL = import.meta.env.VITE_API_URL;
-        const res= await axios.get(`${API_URL}/book`);
+        
+        const res= await axios.get('http://localhost:4000/book');
         setBook(res.data);
       } catch (error) {
         console.log(error);
