@@ -17,7 +17,7 @@ const URI = process.env.MongoDBURI;
 app.use(cors({
     origin: [
         "http://localhost:5173",
-        "https://book-store-kn72.vercel.app"
+        "https://book-store-tvoi.vercel.app/"
     ],
     credentials: true
 }));
