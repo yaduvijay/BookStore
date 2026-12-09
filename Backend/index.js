@@ -13,23 +13,30 @@ const app = express();
 const port = process.env.PORT || 3000;
 const URI = process.env.MongoDBURI;
 
-// CORS Configuration
-app.use(cors({
+const corsOptions = {
     origin: [
         "http://localhost:5173",
-        "https://book-store-tvoi.vercel.app/"
+        "https://book-store-tvoi.vercel.app"
     ],
-    credentials: true
-}));
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+};
+
+// CORS must run before routes
+app.use(cors(corsOptions));
+
+// Explicitly handle preflight requests
+app.options(/.*/, cors(corsOptions));
 
 app.use(express.json());
 
-// Connect MongoDB
+// MongoDB connection
 try {
     await mongoose.connect(URI);
     console.log("MongoDB connected successfully");
 } catch (error) {
-    console.log("Error connecting MongoDB:", error);
+    console.log("MongoDB connection error:", error);
     process.exit(1);
 }
 
@@ -41,7 +48,6 @@ app.get("/", (req, res) => {
     res.send("Bookstore");
 });
 
-// Start Server
 app.listen(port, () => {
     console.log(`Server listening on port ${port}`);
 });
