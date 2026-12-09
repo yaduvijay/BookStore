@@ -5,6 +5,8 @@ import axios from 'axios'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthProvider'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 export default function Login() {
 
     const navigate = useNavigate()
@@ -25,8 +27,9 @@ export default function Login() {
 
         try {
             const res = await axios.post(
-                'http://127.0.0.1:4000/user/login',
-                { email, password }
+                `${API_URL}/user/login`,
+                { email, password },
+                { withCredentials: true }
             )
 
             if (!res.data.user) {
@@ -34,18 +37,15 @@ export default function Login() {
                 return
             }
 
-            // Save user in localStorage
             localStorage.setItem(
                 'User',
                 JSON.stringify(res.data.user)
             )
 
-           
             setAuthUser(res.data.user)
 
             toast.success(res.data.message || 'Login successful!')
 
-          
             document.getElementById('my_modal_3')?.close()
 
             form.reset()
@@ -56,17 +56,15 @@ export default function Login() {
 
             toast.error(
                 error.response?.data?.message ||
-                'Invalid email or password'
+                'Login failed. Please try again.'
             )
         }
     }
 
     return (
         <dialog id="my_modal_3" className="modal">
-
             <div className="modal-box max-w-md rounded-2xl shadow-2xl bg-white dark:bg-slate-800">
 
-                
                 <form method="dialog">
                     <button
                         type="submit"
@@ -117,7 +115,6 @@ export default function Login() {
 
                     <p className="text-center text-sm">
                         Not registered?
-
                         <Link
                             to="/signup"
                             onClick={() => document.getElementById('my_modal_3')?.close()}

@@ -1,8 +1,9 @@
+
 import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import bookRoute from "./Route/book.route.js";
-import userRoute from "./Route/user.route.js"
+import userRoute from "./Route/user.route.js";
 import cors from "cors";
 
 dotenv.config();
@@ -12,9 +13,16 @@ const app = express();
 const port = process.env.PORT || 3000;
 const URI = process.env.MongoDBURI;
 
-// Middleware
+// CORS Configuration
+app.use(cors({
+    origin: [
+        "http://localhost:5173",
+        "https://book-store-kn72.vercel.app"
+    ],
+    credentials: true
+}));
+
 app.use(express.json());
-app.use(cors());
 
 // Connect MongoDB
 try {
@@ -27,13 +35,13 @@ try {
 
 // Routes
 app.use("/book", bookRoute);
-app.use("/user",userRoute)
+app.use("/user", userRoute);
 
 app.get("/", (req, res) => {
     res.send("Bookstore");
 });
 
-// Start server
+// Start Server
 app.listen(port, () => {
     console.log(`Server listening on port ${port}`);
 });

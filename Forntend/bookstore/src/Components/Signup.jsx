@@ -1,65 +1,72 @@
+
 import React from 'react'
 import Login from './Login'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import toast from 'react-hot-toast'
+
+const API_URL = import.meta.env.VITE_API_URL
+
 export default function Signup() {
 
     const navigate = useNavigate()
 
-    
-const handleSignup = async (e) => {
-    e.preventDefault();
+    const handleSignup = async (e) => {
+        e.preventDefault()
 
-    const form = e.target;
+        const form = e.target
 
-    const name = form.name.value;
-    const email = form.email.value;
-    const password = form.password.value;
-    const confirmPassword = form.confirmPassword.value;
+        const name = form.name.value.trim()
+        const email = form.email.value.trim()
+        const password = form.password.value
+        const confirmPassword = form.confirmPassword.value
 
-    if (!name || !email || !password || !confirmPassword) {
-        toast.error("Please fill all required fields!");
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        toast.error("Passwords do not match!");
-        return;
-    }
-
-    try {
-        const userInfo = {
-            Fullname: name,
-            email: email,
-            password: password
-        };
-
-        const res = await axios.post(
-            "http://127.0.0.1:4000/user/signup",
-            userInfo
-        );
-
-        toast.success("Account created successfully!");
-
-        if (res.data.user) {
-            localStorage.setItem(
-                "User",
-                JSON.stringify(res.data.user)
-            );
+        if (!name || !email || !password || !confirmPassword) {
+            toast.error("Please fill all required fields!")
+            return
         }
 
-        navigate('/');
+        if (password !== confirmPassword) {
+            toast.error("Passwords do not match!")
+            return
+        }
 
-    } catch (error) {
-        console.log("Signup Error:", error);
+        try {
+            const userInfo = {
+                Fullname: name,
+                email,
+                password
+            }
 
-        toast.error(
-            error.response?.data?.message ||
-            "Something went wrong. Please try again."
-        );
+            const res = await axios.post(
+                `${API_URL}/user/signup`,
+                userInfo,
+                { withCredentials: true }
+            )
+
+            toast.success(
+                res.data.message || "Account created successfully!"
+            )
+
+            if (res.data.user) {
+                localStorage.setItem(
+                    "User",
+                    JSON.stringify(res.data.user)
+                )
+            }
+
+            form.reset()
+            navigate('/')
+
+        } catch (error) {
+            console.error("Signup Error:", error)
+
+            toast.error(
+                error.response?.data?.message ||
+                "Signup failed. Please try again."
+            )
+        }
     }
-};
 
     return (
         <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-gray-50 dark:bg-slate-900">
